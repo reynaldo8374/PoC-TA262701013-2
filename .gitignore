@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+/avs_live/frames/
+/avs_live/Trajektori_Avs_5_Sendi.csv
+/avs_live/Respons_Dinamika_Avs_5_Sendi.png

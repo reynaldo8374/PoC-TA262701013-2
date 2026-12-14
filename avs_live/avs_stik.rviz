@@ -1,0 +1,44 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 0.1
+      Plane Cell Count: 14
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Name: AVS
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Depth: 5
+        Value: /robot_description
+      Visual Enabled: true
+      Value: true
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 35; 39; 46
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 1.6
+      Focal Point:
+        X: 0.05
+        Y: 0
+        Z: -0.24
+      Invert Z Axis: true
+      Name: Current View
+      Pitch: 0.6
+      Yaw: 1

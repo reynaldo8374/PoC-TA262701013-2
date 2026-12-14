@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root version="3.17.2">
+  <tabbed_widget parent="main_window" name="Main Window">
+    <Tab containers="1" tab_name="Ringkasan">
+      <Container>
+        <DockSplitter count="3" orientation="|" sizes="0.3333333333333333;0.3333333333333333;0.3333333333333333">
+          <DockArea name="Torsi total (N·m)">
+            <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+              <limitY />
+              <curve name="/avs_sim/plot/J1/total_nm/data" color="#2776c5" />
+              <curve name="/avs_sim/plot/J2/total_nm/data" color="#d57321" />
+              <curve name="/avs_sim/plot/J3/total_nm/data" color="#18876a" />
+              <curve name="/avs_sim/plot/J4/total_nm/data" color="#8343b5" />
+              <curve name="/avs_sim/plot/J5/total_nm/data" color="#ca4555" />
+            </plot>
+          </DockArea>
+          <DockArea name="Sudut (°)">
+            <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+              <limitY />
+              <curve name="/avs_sim/plot/J1/angle_deg/data" color="#2776c5" />
+              <curve name="/avs_sim/plot/J2/angle_deg/data" color="#d57321" />
+              <curve name="/avs_sim/plot/J3/angle_deg/data" color="#18876a" />
+              <curve name="/avs_sim/plot/J4/angle_deg/data" color="#8343b5" />
+              <curve name="/avs_sim/plot/J5/angle_deg/data" color="#ca4555" />
+            </plot>
+          </DockArea>
+          <DockArea name="Kecepatan (°/s)">
+            <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+              <limitY />
+              <curve name="/avs_sim/plot/J1/velocity_deg_s/data" color="#2776c5" />
+              <curve name="/avs_sim/plot/J2/velocity_deg_s/data" color="#d57321" />
+              <curve name="/avs_sim/plot/J3/velocity_deg_s/data" color="#18876a" />
+              <curve name="/avs_sim/plot/J4/velocity_deg_s/data" color="#8343b5" />
+              <curve name="/avs_sim/plot/J5/velocity_deg_s/data" color="#ca4555" />
+            </plot>
+          </DockArea>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <Tab containers="1" tab_name="Torsi per sendi (N·m)">
+      <Container>
+        <DockSplitter count="2" orientation="|" sizes="0.5;0.5">
+          <DockSplitter count="3" orientation="-" sizes="0.3333333333333333;0.3333333333333333;0.3333333333333333">
+            <DockArea name="J1">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J1/input_nm/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J1/gravity_nm/data" color="#18876a" />
+                <curve name="/avs_sim/plot/J1/braking_nm/data" color="#8343b5" />
+                <curve name="/avs_sim/plot/J1/total_nm/data" color="#2776c5" />
+              </plot>
+            </DockArea>
+            <DockArea name="J2">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J2/input_nm/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J2/gravity_nm/data" color="#18876a" />
+                <curve name="/avs_sim/plot/J2/braking_nm/data" color="#8343b5" />
+                <curve name="/avs_sim/plot/J2/total_nm/data" color="#2776c5" />
+              </plot>
+            </DockArea>
+            <DockArea name="J3">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J3/input_nm/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J3/gravity_nm/data" color="#18876a" />
+                <curve name="/avs_sim/plot/J3/braking_nm/data" color="#8343b5" />
+                <curve name="/avs_sim/plot/J3/total_nm/data" color="#2776c5" />
+              </plot>
+            </DockArea>
+          </DockSplitter>
+          <DockSplitter count="2" orientation="-" sizes="0.5;0.5">
+            <DockArea name="J4">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J4/input_nm/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J4/gravity_nm/data" color="#18876a" />
+                <curve name="/avs_sim/plot/J4/braking_nm/data" color="#8343b5" />
+                <curve name="/avs_sim/plot/J4/total_nm/data" color="#2776c5" />
+              </plot>
+            </DockArea>
+            <DockArea name="J5">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J5/input_nm/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J5/gravity_nm/data" color="#18876a" />
+                <curve name="/avs_sim/plot/J5/braking_nm/data" color="#8343b5" />
+                <curve name="/avs_sim/plot/J5/total_nm/data" color="#2776c5" />
+              </plot>
+            </DockArea>
+          </DockSplitter>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <Tab containers="1" tab_name="Sudut dan batas (°)">
+      <Container>
+        <DockSplitter count="2" orientation="|" sizes="0.5;0.5">
+          <DockSplitter count="3" orientation="-" sizes="0.3333333333333333;0.3333333333333333;0.3333333333333333">
+            <DockArea name="J1">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J1/angle_deg/data" color="#2776c5" />
+                <curve name="/avs_sim/plot/J1/angle_min_deg/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J1/angle_max_deg/data" color="#ca4555" />
+              </plot>
+            </DockArea>
+            <DockArea name="J2">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J2/angle_deg/data" color="#2776c5" />
+                <curve name="/avs_sim/plot/J2/angle_min_deg/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J2/angle_max_deg/data" color="#ca4555" />
+              </plot>
+            </DockArea>
+            <DockArea name="J3">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J3/angle_deg/data" color="#2776c5" />
+                <curve name="/avs_sim/plot/J3/angle_min_deg/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J3/angle_max_deg/data" color="#ca4555" />
+              </plot>
+            </DockArea>
+          </DockSplitter>
+          <DockSplitter count="2" orientation="-" sizes="0.5;0.5">
+            <DockArea name="J4">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J4/angle_deg/data" color="#2776c5" />
+                <curve name="/avs_sim/plot/J4/angle_min_deg/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J4/angle_max_deg/data" color="#ca4555" />
+              </plot>
+            </DockArea>
+            <DockArea name="J5">
+              <plot style="Lines" mode="TimeSeries" flip_y="false" flip_x="false">
+                <limitY />
+                <curve name="/avs_sim/plot/J5/angle_deg/data" color="#2776c5" />
+                <curve name="/avs_sim/plot/J5/angle_min_deg/data" color="#d57321" />
+                <curve name="/avs_sim/plot/J5/angle_max_deg/data" color="#ca4555" />
+              </plot>
+            </DockArea>
+          </DockSplitter>
+        </DockSplitter>
+      </Container>
+    </Tab>
+    <currentTabIndex index="0" />
+  </tabbed_widget>
+  <use_relative_time_offset enabled="1" />
+</root>

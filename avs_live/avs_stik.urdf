@@ -1,0 +1,238 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="avs_stik">
+  <!--Visualisasi geometri AVS dari model DH yang dipakai solver.-->
+  <!--J1-J5 revolute. J6 ditetapkan pada pose awal model.-->
+  <!--Effort dan velocity bernilai 0 sebagai pengisi atribut URDF. Batas aktuator belum ditentukan di visualisasi ini.-->
+  <material name="base">
+    <color rgba="0.35 0.42 0.50 1" />
+  </material>
+  <material name="link">
+    <color rgba="0.64 0.72 0.81 1" />
+  </material>
+  <material name="pivot">
+    <color rgba="0.95 0.95 0.96 1" />
+  </material>
+  <material name="tool">
+    <color rgba="0.24 0.71 0.72 1" />
+  </material>
+  <material name="j1_axis">
+    <color rgba="0.96 0.33 0.26 1" />
+  </material>
+  <material name="j2_axis">
+    <color rgba="0.97 0.63 0.17 1" />
+  </material>
+  <material name="j3_axis">
+    <color rgba="0.16 0.76 0.52 1" />
+  </material>
+  <material name="j4_axis">
+    <color rgba="0.16 0.69 0.93 1" />
+  </material>
+  <material name="j5_axis">
+    <color rgba="0.78 0.44 0.95 1" />
+  </material>
+  <link name="base_link">
+    <visual name="base_ring">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.07" length="0.02" />
+      </geometry>
+      <material name="base" />
+    </visual>
+    <visual name="axial_link_1">
+      <origin xyz="0 0 -0.156315" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.31263" />
+      </geometry>
+      <material name="link" />
+    </visual>
+  </link>
+  <link name="pivot_1">
+    <visual name="pivot">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+      <material name="pivot" />
+    </visual>
+    <visual name="positive_axis">
+      <origin xyz="0 0 0.0425" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.085" />
+      </geometry>
+      <material name="j1_axis" />
+    </visual>
+  </link>
+  <joint name="J1" type="revolute">
+    <parent link="base_link" />
+    <child link="pivot_1" />
+    <origin xyz="0 0 -0.31263" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.35619449019" upper="2.35619449019" effort="0" velocity="0" />
+  </joint>
+  <link name="link_1" />
+  <joint name="dh_offset_1" type="fixed">
+    <parent link="pivot_1" />
+    <child link="link_1" />
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 0" />
+  </joint>
+  <link name="pivot_2">
+    <visual name="pivot">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+      <material name="pivot" />
+    </visual>
+    <visual name="positive_axis">
+      <origin xyz="0 0 0.0425" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.085" />
+      </geometry>
+      <material name="j2_axis" />
+    </visual>
+    <visual name="radial_link">
+      <origin xyz="0.174565 0 0" rpy="0 1.57079632679 0" />
+      <geometry>
+        <cylinder radius="0.016" length="0.34913" />
+      </geometry>
+      <material name="link" />
+    </visual>
+  </link>
+  <joint name="J2" type="revolute">
+    <parent link="link_1" />
+    <child link="pivot_2" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.261799387799" upper="1.91986217719" effort="0" velocity="0" />
+  </joint>
+  <link name="link_2" />
+  <joint name="dh_offset_2" type="fixed">
+    <parent link="pivot_2" />
+    <child link="link_2" />
+    <origin xyz="0.34913 0 0" rpy="3.14159265359 0 0" />
+  </joint>
+  <link name="pivot_3">
+    <visual name="pivot">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+      <material name="pivot" />
+    </visual>
+    <visual name="positive_axis">
+      <origin xyz="0 0 0.0425" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.085" />
+      </geometry>
+      <material name="j3_axis" />
+    </visual>
+  </link>
+  <joint name="J3" type="revolute">
+    <parent link="link_2" />
+    <child link="pivot_3" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.57079632679" upper="0.698131700798" effort="0" velocity="0" />
+  </joint>
+  <link name="link_3">
+    <visual name="axial_link_4">
+      <origin xyz="0 0 -0.174935" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.34987" />
+      </geometry>
+      <material name="link" />
+    </visual>
+  </link>
+  <joint name="dh_offset_3" type="fixed">
+    <parent link="pivot_3" />
+    <child link="link_3" />
+    <origin xyz="0 0 0" rpy="1.57079632679 0 0" />
+  </joint>
+  <link name="pivot_4">
+    <visual name="pivot">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+      <material name="pivot" />
+    </visual>
+    <visual name="positive_axis">
+      <origin xyz="0 0 0.0425" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.085" />
+      </geometry>
+      <material name="j4_axis" />
+    </visual>
+  </link>
+  <joint name="J4" type="revolute">
+    <parent link="link_3" />
+    <child link="pivot_4" />
+    <origin xyz="0 0 -0.34987" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.26892802759" upper="2.26892802759" effort="0" velocity="0" />
+  </joint>
+  <link name="link_4" />
+  <joint name="dh_offset_4" type="fixed">
+    <parent link="pivot_4" />
+    <child link="link_4" />
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 0" />
+  </joint>
+  <link name="pivot_5">
+    <visual name="pivot">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.024" />
+      </geometry>
+      <material name="pivot" />
+    </visual>
+    <visual name="positive_axis">
+      <origin xyz="0 0 0.0425" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.007" length="0.085" />
+      </geometry>
+      <material name="j5_axis" />
+    </visual>
+  </link>
+  <joint name="J5" type="revolute">
+    <parent link="link_4" />
+    <child link="pivot_5" />
+    <origin xyz="0 0 0" rpy="0 0 1.57079632679" />
+    <axis xyz="0 0 1" />
+    <limit lower="-1.0471975512" upper="0.785398163397" effort="0" velocity="0" />
+  </joint>
+  <link name="link_5">
+    <visual name="axial_link_6">
+      <origin xyz="0 0 0.07641" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.15282" />
+      </geometry>
+      <material name="link" />
+    </visual>
+  </link>
+  <joint name="dh_offset_5" type="fixed">
+    <parent link="pivot_5" />
+    <child link="link_5" />
+    <origin xyz="0 0 0" rpy="-1.57079632679 0 0" />
+  </joint>
+  <link name="pivot_6">
+    <visual name="tip">
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.019" />
+      </geometry>
+      <material name="tool" />
+    </visual>
+  </link>
+  <joint name="J6" type="fixed">
+    <parent link="link_5" />
+    <child link="pivot_6" />
+    <origin xyz="0 0 0.15282" rpy="0 0 0" />
+  </joint>
+  <link name="link_6" />
+  <joint name="dh_offset_6" type="fixed">
+    <parent link="pivot_6" />
+    <child link="link_6" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <!--Rotasi sendi diikuti offset tetap pada tiap link, sesuai urutan transformasi DH.-->
+</robot>
