@@ -74,6 +74,8 @@ Data grafik tetap terbit saat simulasi dijeda oleh batas sudut. Perintah dan tor
 
 Arah putar menggunakan aturan tangan kanan terhadap sumbu lokal positif pada model DH AVS. Sudut, kecepatan sudut, dan torsi memakai tanda yang sama untuk setiap sendi. Pada frame DH basis, +Z₀ mengarah ke bawah, sehingga vektor gravitasi fisik adalah `[0, 0, +9.81]` m/s². Torsi kompensasi melawan momen yang ditimbulkan gravitasi. Acuannya adalah *Model Robot AVS*, slide 5–7, dan B200 Tabel 2.6 untuk batas sudut.
 
+Massa, pusat massa, dan tensor inersia link 1–6 mengacu pada *Model Robot AVS*, slide 12–30, dengan link 6 tanpa payload tambahan. J6 berperan sebagai sambungan tetap pada model simulasi. Pose **Reset pose** untuk demo adalah `[0, 30, −30, 0, 0]` derajat untuk J1–J5.
+
 | Sendi | Sumbu positif DH | Batas model |
 | --- | --- | --- |
 | J1 | +Z₀ | −135° … +135° |
