@@ -37,11 +37,13 @@ Mode `dinamika` membuka simulator dan panel torsi terlebih dahulu, kemudian memb
 
 Masukkan torsi bertanda untuk J1-J5 dan **Durasi step (s)**, lalu tekan **Jalankan step**. Kelima nilai torsi mulai bersamaan dan memakai durasi yang sama. Durasi dibulatkan ke langkah simulasi terdekat (5 ms). Saat waktunya habis, input kembali nol. Torsi total merupakan jumlah input aktif, kompensasi gravitasi, dan torsi rem.
 
+Untuk membandingkan respons tanpa kompensasi, klik **Reset pose**, isi torsi dan durasi, lalu klik **Step tanpa kompensasi**. Simulator mematikan kompensasi tepat saat step dimulai. Setelah step selesai, kompensasi tetap nonaktif sampai diaktifkan kembali atau pose di-reset.
+
 **Rem setelah step** aktif secara bawaan. Tepat setelah input nol, simulator memberi torsi rem `−M(q) dq / 0.25 s` agar kecepatan berkurang. Selama step, torsi rem nol. Konstanta waktu 0,25 s adalah pilihan untuk simulasi. Untuk melihat efeknya, mulai dari **Reset pose**, beri J2 `+0,20 N·m` selama `0,20 s`, lalu ulangi dari pose awal dengan rem dimatikan. Pertahankan kompensasi gravitasi aktif untuk kedua uji.
 
 Simulator menjeda gerak dan membatalkan perintah aktif sebelum melewati batas sudut. Jika kompensasi sedang mati, nyalakan kembali untuk melanjutkan dari pose saat berhenti. Jika kompensasi sudah aktif, **Nolkan input** juga melanjutkan dari pose itu. **Reset pose** memulihkan pose awal dengan kompensasi aktif dan mempertahankan pilihan rem.
 
-Pengirim perintah ROS dapat memberikan lima nilai pada `/avs_sim/torque_cmd` dalam urutan J1–J5 untuk memperbarui input kontinu. Tambahkan durasi dalam detik sebagai nilai keenam untuk menjalankan step yang kembali ke nol.
+Pengirim perintah ROS dapat memberikan lima nilai pada `/avs_sim/torque_cmd` dalam urutan J1-J5 untuk memperbarui input kontinu. Tambahkan durasi dalam detik sebagai nilai keenam untuk menjalankan step yang kembali ke nol. Nilai ketujuh bersifat opsional dan mengatur kompensasi saat step dimulai (`0` untuk nonaktif atau `1` untuk aktif).
 
 ## Menjalankan RViz terpisah
 

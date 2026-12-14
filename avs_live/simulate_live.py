@@ -134,23 +134,34 @@ class LiveSimulation(Node):
 
     def set_command(self, message):
         values = np.asarray(message.data, dtype=float)
-        if len(values) not in (ACTIVE_JOINTS, ACTIVE_JOINTS + 1) or not np.all(np.isfinite(values)):
-            self.get_logger().warning("Kirim lima nilai torsi berhingga, diikuti durasi jika diperlukan.")
+        count = len(values)
+        if not ACTIVE_JOINTS <= count <= ACTIVE_JOINTS + 2 or not np.all(np.isfinite(values)):
+            self.get_logger().warning("Kirim lima nilai torsi berhingga dan tambahkan durasi untuk step.")
             return
         torque = values[:ACTIVE_JOINTS]
         steps = None
-        if len(values) == ACTIVE_JOINTS + 1:
+        if count > ACTIVE_JOINTS:
             try:
-                steps = duration_steps(float(values[-1]))
+                steps = duration_steps(float(values[ACTIVE_JOINTS]))
             except ValueError as error:
                 self.get_logger().warning(str(error))
                 return
+        gravity_mode = None
+        if count == ACTIVE_JOINTS + 2:
+            gravity_mode = values[-1]
+            if gravity_mode not in (0.0, 1.0):
+                self.get_logger().warning("Mode kompensasi untuk step harus 0 atau 1.")
+                return
         if self.paused:
-            if self.at_angle_limit and self.gravity_compensation and not torque.any():
+            if (self.at_angle_limit and self.gravity_compensation and gravity_mode != 0.0
+                    and not torque.any()):
                 self.resume_at_current_pose()
             else:
                 self.get_logger().warning("Simulasi dijeda. Aktifkan kompensasi atau reset pose.")
                 return
+        if gravity_mode is not None:
+            # Apply gravity and the step in one callback so integration sees both together.
+            self.gravity_compensation = bool(gravity_mode)
         self.brake_phase = (steps is None and not torque.any()
                             and (self.remaining_steps is not None or self.brake_phase))
         self.command = torque.copy()

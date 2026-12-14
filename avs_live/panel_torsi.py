@@ -96,6 +96,8 @@ class TorquePanel:
         buttons = ttk.Frame(body)
         buttons.grid(row=10, column=0, columnspan=columns, sticky="w", pady=(14, 6))
         ttk.Button(buttons, text="Jalankan step", command=self.apply).pack(side="left")
+        ttk.Button(buttons, text="Step tanpa kompensasi",
+                   command=lambda: self.apply(without_gravity=True)).pack(side="left", padx=(8, 0))
         ttk.Button(buttons, text="Nolkan input", command=self.zero).pack(side="left", padx=8)
         self.reset_button = ttk.Button(buttons, text="Reset pose", command=self.reset)
         self.reset_button.pack(side="left", padx=8)
@@ -153,7 +155,7 @@ class TorquePanel:
         self.publisher.publish(Float64MultiArray(data=values))
         return True
 
-    def apply(self):
+    def apply(self, *, without_gravity=False):
         try:
             values = [float(value.get().strip().replace(",", ".")) for value in self.inputs]
         except ValueError:
@@ -172,8 +174,13 @@ class TorquePanel:
         except ValueError as error:
             self.feedback.set(str(error))
             return
-        if self.send([*values, duration]):
-            self.feedback.set(f"Step J1–J5 dikirim untuk {actual_duration:.3f} s simulasi.")
+        command = [*values, duration]
+        mode = ""
+        if without_gravity:
+            command.append(0.0)
+            mode = " tanpa kompensasi gravitasi"
+        if self.send(command):
+            self.feedback.set(f"Step J1-J5{mode} dikirim untuk {actual_duration:.3f} s simulasi.")
 
     def clear_inputs(self):
         for value in self.inputs:
