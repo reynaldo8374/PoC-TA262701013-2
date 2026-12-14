@@ -35,7 +35,7 @@ class TorquePanel:
         self.paused = False
 
         root.title("AVS | Panel torsi")
-        root.minsize(1000, 365)
+        root.minsize(1060, 365)
         style = ttk.Style(root)
         style.theme_use("clam")
         style.configure("Title.TLabel", foreground="#172b42", font=("TkDefaultFont", 17, "bold"))
@@ -45,7 +45,7 @@ class TorquePanel:
         style.configure("Paused.TLabel", foreground="#a02a20")
         body = ttk.Frame(root, padding=18)
         body.pack(fill="both", expand=True)
-        headers = ("Sendi", "Input (N·m)", "Input aktif (N·m)", "Gravitasi (N·m)",
+        headers = ("Sendi", "Input (N·m)", "Durasi (s)", "Input aktif (N·m)", "Gravitasi (N·m)",
                    "Rem (N·m)", "Torsi total (N·m)", "Sudut (°)", "Kecepatan (°/s)", "Batas sudut (°)")
         columns = len(headers)
         ttk.Label(body, text="Kendali torsi AVS", style="Title.TLabel").grid(
@@ -66,9 +66,6 @@ class TorquePanel:
             options, text="Rem setelah step", variable=self.brake,
             command=lambda: self.set_switch(self.brake_client, self.brake_button, self.brake))
         self.brake_button.pack(side="left", padx=(20, 0))
-        ttk.Label(options, text="Durasi step (s)").pack(side="left", padx=(20, 6))
-        self.duration = tk.StringVar(root, value="0.20")
-        ttk.Entry(options, width=8, justify="right", textvariable=self.duration).pack(side="left")
         for column, header in enumerate(headers):
             ttk.Label(body, text=header, style="Column.TLabel").grid(
                 row=3, column=column, padx=(0, 9), pady=(0, 6), sticky="w")
@@ -77,16 +74,20 @@ class TorquePanel:
 
         lower, upper = joint_limits()
         self.inputs = []
+        self.durations = []
         self.readouts = []
         for row, (name, min_rad, max_rad) in enumerate(zip(JOINTS, lower, upper), start=5):
             ttk.Label(body, text=name, style="Column.TLabel").grid(row=row, column=0, sticky="w")
             command = tk.StringVar(root, value="0.00")
-            entry = ttk.Entry(body, width=9, textvariable=command, justify="right")
-            entry.grid(row=row, column=1, sticky="w", pady=4)
-            entry.bind("<Return>", lambda _event: self.apply())
+            duration = tk.StringVar(root, value="0.20")
+            for column, variable in enumerate((command, duration), start=1):
+                entry = ttk.Entry(body, width=9, textvariable=variable, justify="right")
+                entry.grid(row=row, column=column, sticky="w", pady=4)
+                entry.bind("<Return>", lambda _event: self.apply())
             self.inputs.append(command)
+            self.durations.append(duration)
             values = [tk.StringVar(root, value="-") for _ in range(6)]
-            for column, value in enumerate(values, start=2):
+            for column, value in enumerate(values, start=3):
                 ttk.Label(body, textvariable=value, width=9, anchor="e", style="Number.TLabel").grid(
                     row=row, column=column, sticky="w")
             bounds = f"{math.degrees(min_rad):+.0f} … {math.degrees(max_rad):+.0f}"
@@ -164,23 +165,32 @@ class TorquePanel:
         if not all(math.isfinite(value) for value in values):
             self.feedback.set("Isi setiap kolom torsi dengan angka berhingga.")
             return
-        try:
-            duration = float(self.duration.get().strip().replace(",", "."))
-        except ValueError:
-            self.feedback.set("Isi durasi step dalam detik.")
+        if not any(values):
+            self.feedback.set("Isi torsi selain nol pada setidaknya satu sendi.")
             return
-        try:
-            actual_duration = duration_steps(duration) * STEP_S
-        except ValueError as error:
-            self.feedback.set(str(error))
-            return
-        command = [*values, duration]
+        durations = [0.0] * len(JOINTS)
+        longest_step = 0
+        for index, (name, torque, field) in enumerate(zip(JOINTS, values, self.durations)):
+            if torque == 0.0:
+                continue
+            try:
+                duration = float(field.get().strip().replace(",", "."))
+            except ValueError:
+                self.feedback.set(f"Isi durasi {name} dalam detik.")
+                return
+            try:
+                longest_step = max(longest_step, duration_steps(duration))
+            except ValueError as error:
+                self.feedback.set(f"{name} · {error}")
+                return
+            durations[index] = duration
+        command = [*values, *durations]
         mode = ""
         if without_gravity:
             command.append(0.0)
             mode = " tanpa kompensasi gravitasi"
         if self.send(command):
-            self.feedback.set(f"Step J1-J5{mode} dikirim untuk {actual_duration:.3f} s simulasi.")
+            self.feedback.set(f"Step{mode} dikirim. Durasi terlama {longest_step * STEP_S:.3f} s.")
 
     def clear_inputs(self):
         for value in self.inputs:

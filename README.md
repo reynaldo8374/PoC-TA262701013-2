@@ -35,15 +35,15 @@ ros2 launch ./avs_live.launch.py mode:=dinamika visual:=lengkap plot:=false
 
 Mode `dinamika` membuka simulator dan panel torsi terlebih dahulu, kemudian membuka RViz tiga detik berikutnya. `visual:=lengkap` menampilkan model CAD robot.
 
-Masukkan torsi bertanda untuk J1-J5 dan **Durasi step (s)**, lalu tekan **Jalankan step**. Kelima nilai torsi mulai bersamaan dan memakai durasi yang sama. Durasi dibulatkan ke langkah simulasi terdekat (5 ms). Saat waktunya habis, input kembali nol. Torsi total merupakan jumlah input aktif, kompensasi gravitasi, dan torsi rem.
+Isi **Input (N·m)** dan **Durasi (s)** pada setiap baris sendi yang ingin digerakkan, lalu klik **Jalankan step**. Semua pulsa mulai bersamaan. Setiap input kembali ke nol sesuai durasi pada barisnya. Misalnya, J1 bisa berakhir pada `0,10 s` sementara J2 berjalan sampai `0,20 s`. Baris dengan input nol tidak ikut menentukan durasi. Simulator membulatkan setiap durasi ke kelipatan 5 ms. Torsi total adalah jumlah input aktif, kompensasi gravitasi, dan torsi rem.
 
 Untuk membandingkan respons tanpa kompensasi, klik **Reset pose**, isi torsi dan durasi, lalu klik **Step tanpa kompensasi**. Simulator mematikan kompensasi tepat saat step dimulai. Setelah step selesai, kompensasi tetap nonaktif sampai diaktifkan kembali atau pose di-reset.
 
-**Rem setelah step** aktif secara bawaan. Tepat setelah input nol, simulator memberi torsi rem `−M(q) dq / 0.25 s` agar kecepatan berkurang. Selama step, torsi rem nol. Konstanta waktu 0,25 s adalah pilihan untuk simulasi. Untuk melihat efeknya, mulai dari **Reset pose**, beri J2 `+0,20 N·m` selama `0,20 s`, lalu ulangi dari pose awal dengan rem dimatikan. Pertahankan kompensasi gravitasi aktif untuk kedua uji.
+**Rem setelah step** aktif secara bawaan. Setelah pulsa terakhir selesai, simulator memberi torsi rem `−M(q) dq / 0.25 s` agar kecepatan berkurang. Konstanta waktu 0,25 s adalah pilihan untuk simulasi. Untuk melihat efeknya, mulai dari **Reset pose**, beri J2 `+0,20 N·m` selama `0,20 s`, lalu ulangi dari pose awal dengan rem dimatikan. Pertahankan kompensasi gravitasi aktif untuk kedua uji.
 
 Simulator menjeda gerak dan membatalkan perintah aktif sebelum melewati batas sudut. Jika kompensasi sedang mati, nyalakan kembali untuk melanjutkan dari pose saat berhenti. Jika kompensasi sudah aktif, **Nolkan input** juga melanjutkan dari pose itu. **Reset pose** memulihkan pose awal dengan kompensasi aktif dan mempertahankan pilihan rem.
 
-Pengirim perintah ROS dapat memberikan lima nilai pada `/avs_sim/torque_cmd` dalam urutan J1-J5 untuk memperbarui input kontinu. Tambahkan durasi dalam detik sebagai nilai keenam untuk menjalankan step yang kembali ke nol. Nilai ketujuh bersifat opsional dan mengatur kompensasi saat step dimulai (`0` untuk nonaktif atau `1` untuk aktif).
+Pengirim perintah ROS dapat memberikan lima nilai pada `/avs_sim/torque_cmd` dalam urutan J1–J5 untuk input kontinu. Untuk step, tambahkan satu durasi bersama atau lima durasi per sendi dalam urutan J1–J5. Setelah durasi, nilai tambahan `0` atau `1` bersifat opsional dan mengatur kompensasi tepat saat step dimulai.
 
 ## Menjalankan RViz terpisah
 

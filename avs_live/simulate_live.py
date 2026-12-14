@@ -103,7 +103,7 @@ class LiveSimulation(Node):
         self.q = self.initial.copy()
         self.dq = np.zeros(ACTIVE_JOINTS)
         self.command = np.zeros(ACTIVE_JOINTS)
-        self.remaining_steps = None
+        self.step_end_by_joint = {}
         self.brake_phase = False
         self.plot_pending = False
         self.disturbance_steps = range(0)
@@ -135,23 +135,34 @@ class LiveSimulation(Node):
     def set_command(self, message):
         values = np.asarray(message.data, dtype=float)
         count = len(values)
-        if not ACTIVE_JOINTS <= count <= ACTIVE_JOINTS + 2 or not np.all(np.isfinite(values)):
-            self.get_logger().warning("Kirim lima nilai torsi berhingga dan tambahkan durasi untuk step.")
+        joint_count = ACTIVE_JOINTS
+        shared_duration = count in (joint_count + 1, joint_count + 2)
+        individual_durations = count in (2 * joint_count, 2 * joint_count + 1)
+        valid_count = count == joint_count or shared_duration or individual_durations
+        if not valid_count or not np.all(np.isfinite(values)):
+            self.get_logger().warning("Kirim lima torsi, dengan satu atau lima durasi opsional.")
             return
-        torque = values[:ACTIVE_JOINTS]
-        steps = None
-        if count > ACTIVE_JOINTS:
-            try:
-                steps = duration_steps(float(values[ACTIVE_JOINTS]))
-            except ValueError as error:
-                self.get_logger().warning(str(error))
-                return
+        torque = values[:joint_count]
         gravity_mode = None
-        if count == ACTIVE_JOINTS + 2:
+        if count in (joint_count + 2, 2 * joint_count + 1):
             gravity_mode = values[-1]
             if gravity_mode not in (0.0, 1.0):
                 self.get_logger().warning("Mode kompensasi untuk step harus 0 atau 1.")
                 return
+        end_by_joint = {}
+        try:
+            if shared_duration:
+                end_step = self.steps + duration_steps(float(values[joint_count]))
+                end_by_joint = dict.fromkeys(range(joint_count), end_step)
+            elif individual_durations:
+                end_by_joint = {
+                    index: self.steps + duration_steps(float(seconds))
+                    for index, seconds in enumerate(values[joint_count:2 * joint_count])
+                    if torque[index] != 0.0
+                }
+        except ValueError as error:
+            self.get_logger().warning(str(error))
+            return
         if self.paused:
             if (self.at_angle_limit and self.gravity_compensation and gravity_mode != 0.0
                     and not torque.any()):
@@ -162,10 +173,10 @@ class LiveSimulation(Node):
         if gravity_mode is not None:
             # Apply gravity and the step in one callback so integration sees both together.
             self.gravity_compensation = bool(gravity_mode)
-        self.brake_phase = (steps is None and not torque.any()
-                            and (self.remaining_steps is not None or self.brake_phase))
+        self.brake_phase = (not end_by_joint and not torque.any()
+                            and (bool(self.step_end_by_joint) or self.brake_phase))
         self.command = torque.copy()
-        self.remaining_steps = steps
+        self.step_end_by_joint = end_by_joint
         self.plot_pending = True
 
     def set_brake(self, request, response):
@@ -193,7 +204,7 @@ class LiveSimulation(Node):
         if self.controller is None:
             self.dq.fill(0.0)
             self.command.fill(0.0)
-            self.remaining_steps = None
+            self.step_end_by_joint.clear()
             self.brake_phase = False
         reset = "Panggil /avs_sim/reset." if self.controller is None else "Klik Reset pose di panel."
         self.get_logger().warning(f"{reason} Simulasi dijeda. {reset}")
@@ -239,11 +250,12 @@ class LiveSimulation(Node):
             if self.controller is not None:
                 self.effort = torque
             self.steps += 1
-            if self.remaining_steps is not None:
-                self.remaining_steps -= 1
-                if self.remaining_steps == 0:
-                    self.command.fill(0)
-                    self.remaining_steps = None
+            if self.step_end_by_joint:
+                expired = [joint for joint, end in self.step_end_by_joint.items() if self.steps >= end]
+                for joint in expired:
+                    self.command[joint] = 0.0
+                    del self.step_end_by_joint[joint]
+                if not self.step_end_by_joint:
                     self.brake_phase = True
 
         if self.controller is None:
@@ -258,8 +270,9 @@ class LiveSimulation(Node):
         self.publisher.publish(message)
         if self.controller is None:
             status = self.pause_reason if self.paused else "Simulasi berjalan"
-            if self.remaining_steps is not None:
-                status = f"Step aktif · sisa {self.remaining_steps * STEP_S:.3f} s"
+            if self.step_end_by_joint:
+                remaining_s = (max(self.step_end_by_joint.values()) - self.steps) * STEP_S
+                status = f"Step aktif · sisa terlama {remaining_s:.3f} s"
             self.status_publisher.publish(String(data=status))
         if self.paused:
             return
